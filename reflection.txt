@@ -1,0 +1,18 @@
+Reflection: AI Software Developer Intern Assessment
+
+1. Approach and Architecture
+I approached this assessment by treating it as a modern, production-grade microservice. I chose Python and FastAPI as the core backend framework due to its native support for asynchronous programming (`BackgroundTasks`), which is crucial for handling long-running operations like web scraping, LLM API calls, and PDF rendering without blocking the user interface. 
+For the UI, I built a glass-morphic, visually premium form using Tailwind CSS to ensure the initial prospect experience is immediately impressive. 
+For PDF generation, instead of using rigid PDF libraries like ReportLab, I opted for Playwright and Jinja2. This allowed me to design a beautiful, responsive HTML report template and render it pixel-perfectly into a PDF.
+
+2. Challenges & Solutions
+The main challenge was ensuring the scraping and LLM generation step didn't fail unpredictably due to varying website structures or strict token limits. 
+- Solution: I implemented a robust scraping function using BeautifulSoup that explicitly strips out non-content tags (like `<script>`, `<style>`, `<nav>`) and truncates the resulting text to stay safely within Gemini's context window. I also wrapped the entire background workflow in `try-except` blocks with sensible fallbacks (e.g., if the LLM fails, a basic report is still generated with the scraped text) and ensured the final status is accurately logged to Google Sheets.
+
+3. Responsible Use of AI
+I utilized AI both as a developer tool (for boilerplate generation and refining Tailwind aesthetics) and as a core product feature (using Gemini 2.5 Flash for data enrichment). In the product, I ensured the LLM prompt was tightly constrained to output professional, structured insights rather than hallucinations, guaranteeing the resulting PDF audit maintains a high standard of quality for the end prospect.
+
+4. Future Improvements
+If given more time, I would:
+- Implement Playwright for the initial scraping phase as well, enabling the extraction of content from complex Single Page Applications (SPAs) built with React/Next.js.
+- Add an asynchronous message queue (like Celery + Redis) instead of FastAPI's BackgroundTasks for better scalability and retry-mechanisms in case of temporary API failures.
