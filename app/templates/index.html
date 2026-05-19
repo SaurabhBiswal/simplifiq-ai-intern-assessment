@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplifIQ - AI Lead Intake</title>
+    <!-- Use Tailwind CSS for a premium, dynamic look -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .input-field {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+            outline: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(14, 165, 233, 0.5);
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+    <div class="w-full max-w-lg glass-panel rounded-2xl shadow-2xl overflow-hidden p-8 relative">
+        <!-- Abstract shape -->
+        <div class="absolute -top-20 -right-20 w-40 h-40 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+        <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+
+        <div class="relative z-10">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold tracking-tight text-white mb-2">Simplif<span class="text-brand-500">IQ</span></h1>
+                <p class="text-slate-400 text-sm">Experience the future of intelligent lead engagement.</p>
+            </div>
+
+            <form id="leadForm" class="space-y-5">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
+                    <input type="text" id="name" name="name" required placeholder="John Doe" class="w-full px-4 py-3 rounded-lg input-field focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-300 mb-1">Work Email</label>
+                    <input type="email" id="email" name="email" required placeholder="john@company.com" class="w-full px-4 py-3 rounded-lg input-field focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label for="company_name" class="block text-sm font-medium text-slate-300 mb-1">Company Name</label>
+                    <input type="text" id="company_name" name="company_name" required placeholder="Acme Corp" class="w-full px-4 py-3 rounded-lg input-field focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label for="company_website" class="block text-sm font-medium text-slate-300 mb-1">Company Website</label>
+                    <input type="url" id="company_website" name="company_website" required placeholder="https://acmecorp.com" class="w-full px-4 py-3 rounded-lg input-field focus:ring-brand-500">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 focus:ring-offset-slate-900">
+                        <span id="btnText">Generate AI Audit</span>
+                        <div id="btnLoading" class="hidden">
+                            <div class="spinner"></div> Processing...
+                        </div>
+                    </button>
+                </div>
+            </form>
+
+            <div id="statusMessage" class="mt-6 text-center text-sm hidden p-3 rounded-lg">
+                <!-- Status message goes here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('leadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoading = document.getElementById('btnLoading');
+            const statusMsg = document.getElementById('statusMessage');
+            
+            // UI Loading state
+            btn.disabled = true;
+            btnText.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+            statusMsg.classList.add('hidden');
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('/submit-lead', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                statusMsg.className = 'mt-6 text-center text-sm p-3 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                statusMsg.textContent = result.message || "Success! Check your email shortly.";
+                statusMsg.classList.remove('hidden');
+                
+                this.reset();
+            } catch (error) {
+                statusMsg.className = 'mt-6 text-center text-sm p-3 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20';
+                statusMsg.textContent = "An error occurred. Please try again.";
+                statusMsg.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btnText.classList.remove('hidden');
+                btnLoading.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
